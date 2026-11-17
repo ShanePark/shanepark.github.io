@@ -177,9 +177,13 @@
 }
 
 .place-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 16px;
+  /* Flex rather than grid, so an odd last row is centred. */
+  --place-gap: 16px;
+  --place-columns: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px var(--place-gap);
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
@@ -187,12 +191,14 @@
 
 @media (min-width: 900px) {
   .place-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px;
+    --place-gap: 28px;
+    --place-columns: 5;
   }
 }
 
 .place-list li {
+  flex: 0 0 calc((100% - (var(--place-columns) - 1) * var(--place-gap)) / var(--place-columns));
+  min-width: 0;
   text-align: center;
 }
 

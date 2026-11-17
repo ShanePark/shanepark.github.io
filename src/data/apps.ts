@@ -27,8 +27,8 @@ export const apps: App[] = [
     path: '/lulu/',
     name: { en: 'Lulu’s Little Adventures', ko: '루루 어드벤처' },
     tagline: {
-      en: 'Wander a garden, a park, a farm and Dalbit Land with Lulu and her friends.',
-      ko: '루루와 친구들과 함께 정원, 공원, 농장, 달빛랜드를 거닐어요.',
+      en: 'Wander a garden, a park, a farm, a daycare and Dalbit Land with Lulu and her friends.',
+      ko: '루루와 친구들과 함께 정원, 공원, 농장, 어린이집, 달빛랜드를 거닐어요.',
     },
     icon: luluIcon,
     cover: { light: luluCover, dark: luluCoverDark },

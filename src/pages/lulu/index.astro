@@ -24,8 +24,9 @@ import screenCarousel from '../../assets/lulu/screen-carousel.webp';
 import screenSafari from '../../assets/lulu/screen-safari.webp';
 import screenFountain from '../../assets/lulu/screen-fountain.webp';
 import placeGarden from '../../assets/lulu/place-garden.webp';
-import placePark from '../../assets/lulu/place-daeheung-park.webp';
+import placePark from '../../assets/lulu/place-park.webp';
 import placeFarm from '../../assets/lulu/place-farm.webp';
+import placeDaycare from '../../assets/lulu/place-daycare.webp';
 import placeDalbit from '../../assets/lulu/place-amusement-park.webp';
 import lulu from '../../assets/lulu/friend-lulu.webp';
 import sori from '../../assets/lulu/friend-sori.webp';
@@ -54,8 +55,9 @@ const story = [
 
 const places = [
   { src: placeGarden, name: { en: 'Garden', ko: '정원' } },
-  { src: placePark, name: { en: 'Daeheung Park', ko: '대흥공원' } },
+  { src: placePark, name: { en: 'Park', ko: '공원' } },
   { src: placeFarm, name: { en: 'Farm', ko: '농장' } },
+  { src: placeDaycare, name: { en: 'Daycare', ko: '어린이집' } },
   { src: placeDalbit, name: { en: 'Dalbit Land', ko: '달빛랜드' } },
 ];
 
@@ -123,7 +125,7 @@ const promises = [
 
     <section class="places" aria-labelledby="places-title" style={`--places-bg: url(${map.src})`}>
       <div class="wrap">
-        <h2 id="places-title"><T en="Four places to wander" ko="걸어서 만나는 네 곳" /></h2>
+        <h2 id="places-title"><T en="Five places to wander" ko="함께 돌아다니는 다섯 곳" /></h2>
         <ul class="place-list">
           {places.map(place => (
             <li>
