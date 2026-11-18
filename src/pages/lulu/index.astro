@@ -31,9 +31,12 @@ import placeDalbit from '../../assets/lulu/place-amusement-park.webp';
 import lulu from '../../assets/lulu/friend-lulu.webp';
 import sori from '../../assets/lulu/friend-sori.webp';
 import jini from '../../assets/lulu/friend-jini.webp';
-import hani from '../../assets/lulu/friend-hani.webp';
-import hyeoni from '../../assets/lulu/friend-hyeoni.webp';
-import yuri from '../../assets/lulu/friend-yuri.webp';
+import luluMoves from '../../assets/lulu/friend-lulu-moves.webp';
+import soriMoves from '../../assets/lulu/friend-sori-moves.webp';
+import jiniMoves from '../../assets/lulu/friend-jini-moves.webp';
+import haniMoves from '../../assets/lulu/friend-hani-moves.webp';
+import hyeoniMoves from '../../assets/lulu/friend-hyeoni-moves.webp';
+import yuriMoves from '../../assets/lulu/friend-yuri-moves.webp';
 
 const app = appById('lulu');
 const wide = await getImage({ src: heroWide, widths: [960, 1600], format: 'webp' });
@@ -61,13 +64,15 @@ const places = [
   { src: placeDalbit, name: { en: 'Dalbit Land', ko: '달빛랜드' } },
 ];
 
+// Each strip is the child's in-game standing frame followed by one of her in-game motions, composed
+// from the app's character layers; hovering plays the motion (keyframes in landing.css).
 const friends = [
-  { src: lulu, en: 'Lulu', ko: '루루' },
-  { src: sori, en: 'Sori', ko: '소리' },
-  { src: jini, en: 'Jini', ko: '지니' },
-  { src: hani, en: 'Hani', ko: '하니' },
-  { src: hyeoni, en: 'Hyeoni', ko: '혀니' },
-  { src: yuri, en: 'Yuri', ko: '유리' },
+  { id: 'lulu', moves: luluMoves, en: 'Lulu', ko: '루루' },
+  { id: 'sori', moves: soriMoves, en: 'Sori', ko: '소리' },
+  { id: 'jini', moves: jiniMoves, en: 'Jini', ko: '지니' },
+  { id: 'hani', moves: haniMoves, en: 'Hani', ko: '하니' },
+  { id: 'hyeoni', moves: hyeoniMoves, en: 'Hyeoni', ko: '혀니' },
+  { id: 'yuri', moves: yuriMoves, en: 'Yuri', ko: '유리' },
 ];
 
 const promises = [
@@ -142,7 +147,10 @@ const promises = [
         <h2 id="friends-title"><T en="Lulu and friends" ko="루루와 친구들" /></h2>
         <ul class="friend-list">
           {friends.map(friend => (
-            <li><Image src={friend.src} alt="" width={240} loading="lazy" /><T en={friend.en} ko={friend.ko} /></li>
+            <li class={`friend-${friend.id}`} style={`--frames: ${friend.moves.width / 272}`}>
+              <span class="friend-art"><img src={friend.moves.src} alt="" width={friend.moves.width} height={friend.moves.height} loading="lazy" decoding="async"></span>
+              <T en={friend.en} ko={friend.ko} />
+            </li>
           ))}
         </ul>
       </div>
