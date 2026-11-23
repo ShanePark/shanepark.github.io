@@ -33,7 +33,7 @@ export const apps: App[] = [
     icon: luluIcon,
     cover: { light: luluCover, dark: luluCoverDark },
     devices: 'iPhone · iPad',
-    appStoreUrl: null,
+    appStoreUrl: 'https://apps.apple.com/app/id6825314074',
   },
   {
     id: 'dalbitland',
