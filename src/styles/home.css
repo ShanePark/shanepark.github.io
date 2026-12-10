@@ -501,6 +501,10 @@
   padding-top: 8px;
 }
 
+.spotlight-actions:empty {
+  display: none;
+}
+
 .spotlight-actions .pill:not(.pill-strong) {
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   box-shadow: none;
@@ -508,6 +512,7 @@
 
 .spotlight-stage {
   position: relative;
+  container-type: size;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -527,10 +532,15 @@
   }
 }
 
+/* Stage art sits whole inside the stage: each piece is sized from its own aspect ratio (--ar, set in
+   the markup) against the stage's width and height, so portrait phones, wide desktop captures and
+   covers all fit without being cut off at an edge. */
 .stage-shot {
   position: absolute;
-  bottom: -14%;
-  width: clamp(120px, 32%, 220px);
+  top: 50%;
+  left: 50%;
+  width: min(44cqw, calc(80cqh * var(--ar)));
+  translate: -50% -50%;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -544,33 +554,52 @@
 
 .stage-shot-1 {
   z-index: 2;
-  bottom: -8%;
 }
 
-.stage-shot-2 {
-  z-index: 1;
-  transform: translateX(-62%) rotate(-7deg);
-}
-
+.stage-shot-2,
 .stage-shot-3 {
   z-index: 1;
-  transform: translateX(62%) rotate(7deg);
 }
 
-.spotlight:hover .stage-shot-1 {
-  transform: translateY(-10px);
+/* Two phones lean on each other; three fan out from the middle one. */
+[data-count="2"] .stage-shot-1 {
+  transform: translateX(34%) rotate(3deg);
 }
 
-.spotlight:hover .stage-shot-2 {
-  transform: translateX(-70%) rotate(-9deg);
+[data-count="2"] .stage-shot-2 {
+  transform: translateX(-34%) rotate(-4deg);
 }
 
-.spotlight:hover .stage-shot-3 {
-  transform: translateX(70%) rotate(9deg);
+[data-count="3"] .stage-shot-2 {
+  transform: translateX(-44%) rotate(-4deg) scale(0.92);
+}
+
+[data-count="3"] .stage-shot-3 {
+  transform: translateX(44%) rotate(4deg) scale(0.92);
+}
+
+.spotlight:hover [data-count="1"] .stage-shot-1,
+.spotlight:hover [data-count="3"] .stage-shot-1 {
+  transform: translateY(-8px);
+}
+
+.spotlight:hover [data-count="2"] .stage-shot-1 {
+  transform: translateX(38%) translateY(-6px) rotate(4deg);
+}
+
+.spotlight:hover [data-count="2"] .stage-shot-2 {
+  transform: translateX(-38%) rotate(-5deg);
+}
+
+.spotlight:hover [data-count="3"] .stage-shot-2 {
+  transform: translateX(-50%) rotate(-6deg) scale(0.92);
+}
+
+.spotlight:hover [data-count="3"] .stage-shot-3 {
+  transform: translateX(50%) rotate(6deg) scale(0.92);
 }
 
 /* Stage art for covers, desktop windows and icon-only projects */
-
 .stage-cover {
   position: absolute;
   inset: 0;
@@ -581,30 +610,37 @@
 
 .stage-window {
   position: absolute;
-  top: 14%;
-  left: 20%;
-  width: 92%;
+  top: 50%;
+  left: 50%;
+  /* The 20px window bar sits above the capture, so the capture alone keeps its aspect ratio. */
+  width: min(90cqw, calc((86cqh - 20px) * var(--ar)));
   overflow: hidden;
-  border-radius: 14px;
+  translate: -50% -50%;
+  border-radius: 12px;
   background: var(--paper);
   box-shadow: 0 22px 50px rgba(40, 24, 16, 0.28);
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.spotlight-stage.is-desktop:not(:has(.stage-phone)) .stage-window {
-  left: 9%;
+/* With a phone in front, the window moves up and right and the phone overlaps its lower left corner. */
+.is-desktop:has(.stage-phone) .stage-window {
+  top: 42%;
+  left: 55%;
+  width: min(82cqw, calc((68cqh - 20px) * var(--ar)));
 }
 
 .stage-window-bar {
   display: flex;
-  gap: 6px;
-  padding: 10px 12px;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding-inline: 10px;
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
 }
 
 .stage-window-bar i {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--ink) 22%, transparent);
 }
@@ -618,9 +654,9 @@
 .stage-phone {
   position: absolute;
   z-index: 2;
-  left: 7%;
-  bottom: -12%;
-  width: clamp(96px, 25%, 150px);
+  bottom: 7%;
+  left: 6%;
+  width: min(27cqw, calc(54cqh * var(--ar)));
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -628,25 +664,25 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: 0 18px 40px rgba(40, 24, 16, 0.3);
 }
 
 .spotlight:hover .stage-window {
-  transform: translateX(-10px);
+  transform: translateX(-6px);
 }
 
 .spotlight:hover .stage-phone {
-  transform: translateY(-10px);
+  transform: translateY(-8px);
 }
 
 .stage-icon {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 150px;
+  width: min(55cqw, 55cqh, 200px);
   font-size: 3rem;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   box-shadow: 0 22px 50px rgba(40, 24, 16, 0.25);
 }
 
@@ -776,7 +812,7 @@
 
   .screen-grid {
     /* Three rows of 60px icons, one with a two-line label. */
-    min-height: 358px;
+    min-height: 336px;
   }
 
   .screen-icon,
@@ -793,9 +829,17 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   }
 
+  /* Copy and buttons stay together in the middle, so the leftover height splits above and below
+     instead of opening a gap between the tags and the buttons. */
   .spotlight-copy {
+    justify-content: center;
     gap: 12px;
     padding: 28px;
+  }
+
+  .spotlight-actions {
+    margin-top: 6px;
+    padding-top: 0;
   }
 
   .spotlight-icon {
@@ -820,32 +864,26 @@
     min-height: clamp(270px, 100svh - 420px, 420px);
   }
 
-  .stage-shot {
-    width: clamp(110px, 46%, 190px);
-  }
-
-  .stage-shot-2 {
-    transform: translateX(-46%) rotate(-7deg);
-  }
-
-  .stage-shot-3 {
-    transform: translateX(46%) rotate(7deg);
-  }
-
-  .spotlight:hover .stage-shot-2 {
-    transform: translateX(-52%) rotate(-9deg);
-  }
-
-  .spotlight:hover .stage-shot-3 {
-    transform: translateX(52%) rotate(9deg);
-  }
-
-  .stage-phone {
-    width: clamp(90px, 34%, 130px);
-  }
-
   .site-footer {
     padding-block: 14px 16px;
+  }
+}
+
+/* Large screens: the home page widens past the usual 1120px column, and the extra width goes to the
+   banner's artwork instead of the side margins. */
+@media (min-width: 1200px) {
+  .home-hero-inner,
+  body:has(.home-hero) .footer-inner {
+    width: min(1360px, 100% - 112px);
+  }
+
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: 32px;
+  }
+
+  .spotlight {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   }
 }
 
@@ -861,7 +899,7 @@
   }
 
   .screen-grid {
-    min-height: 318px;
+    min-height: 300px;
     row-gap: 8px;
     padding-top: 12px;
   }
@@ -882,6 +920,11 @@
   .spotlight-copy {
     gap: 10px;
     padding: 22px;
+  }
+
+  .spotlight-summary {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 }
 
@@ -912,5 +955,61 @@
 
   .screen-dock {
     padding-block: 8px 6px;
+  }
+}
+
+/* Large, tall desktops: scale the whole layout up rather than leaving bands of empty space above and below. */
+@media (min-width: 1600px) and (min-height: 880px) {
+  .home-hero-inner,
+  body:has(.home-hero) .footer-inner {
+    width: min(1480px, 100% - 160px);
+  }
+
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1fr) 460px;
+    gap: 32px 40px;
+  }
+
+  .home-hero h1 {
+    font-size: 3.3rem;
+  }
+
+  .home-lead {
+    font-size: 1.1rem;
+  }
+
+  .screen-grid {
+    min-height: 410px;
+    row-gap: 18px;
+  }
+
+  .screen-icon,
+  .dock-icon {
+    width: min(70px, 100%);
+  }
+
+  .dock-icon {
+    height: 70px;
+  }
+
+  .spotlight-copy {
+    gap: 14px;
+    padding: 40px;
+  }
+
+  .spotlight-icon {
+    width: 68px;
+  }
+
+  .spotlight h2 {
+    font-size: 1.9rem;
+  }
+
+  .spotlight-tagline {
+    font-size: 1.3rem;
+  }
+
+  .spotlight-summary {
+    font-size: 1.05rem;
   }
 }

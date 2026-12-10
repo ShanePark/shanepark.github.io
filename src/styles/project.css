@@ -294,6 +294,7 @@
 
 .pj-why h2 {
   margin: 0 0 8px;
+  text-align: start;
   color: var(--peach-deep);
   font-size: 0.86rem;
   font-weight: 800;
@@ -355,6 +356,40 @@
 .pj-stack .is-license {
   background: var(--leaf-soft);
   color: var(--leaf-ink);
+}
+
+/* Wide screens: the "why" cards take the right-hand column instead of leaving it empty. */
+@media (min-width: 1000px) {
+  .pj-body:has(.pj-why) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "summary why"
+      "highlights why"
+      "stack why";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 40px;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  .pj-body:has(.pj-why) .pj-summary { grid-area: summary; }
+  .pj-body:has(.pj-why) .pj-highlights { grid-area: highlights; }
+  .pj-body:has(.pj-why) .pj-stack { grid-area: stack; align-self: start; }
+
+  .pj-body:has(.pj-why) .pj-why {
+    grid-area: why;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+/* Large screens: a row mixing phone and desktop captures gets shorter, so every capture fits the
+   1120px column instead of the last one running off screen. */
+@media (min-width: 1200px) {
+  .pj-shots:has(.is-phone):has(.is-desktop) {
+    --shot-h: 360px;
+  }
 }
 
 /* Previous / next */
