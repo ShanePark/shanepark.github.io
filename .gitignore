@@ -3,3 +3,5 @@ dist/
 .astro/
 .DS_Store
 .jekyll-cache/
+.claude/settings.local.json
+.claude/worktrees/
