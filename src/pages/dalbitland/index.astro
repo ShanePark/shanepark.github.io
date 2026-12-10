@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
-import TopbarActions from '../../components/TopbarActions.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import StoreButton from '../../components/StoreButton.astro';
 import ScrollStory from '../../components/ScrollStory.astro';
 import Promises from '../../components/Promises.astro';
@@ -91,21 +91,16 @@ const support = [
   themeColorDark="#14123d"
   theme="theme-dalbit"
 >
-  <header class="topbar is-floating">
-    <a class="topbar-brand" href="/">
-      <Image src={app.icon} alt="" width={40} height={40} />
-      <span class="brand-name"><T {...app.name} /></span>
-    </a>
-    <TopbarActions />
-  </header>
+  <SiteHeader crumb={{ name: app.name, icon: app.icon }} />
 
   <main>
     <section class="dalbit-hero" aria-labelledby="hero-title">
-      <img class="dalbit-hero-bg" data-t="dark" src={heroImage.src} srcset={heroImage.srcSet.attribute} sizes="100vw" alt="" loading="lazy">
-      <img class="dalbit-hero-bg" data-t="light" src={heroDayImage.src} srcset={heroDayImage.srcSet.attribute} sizes="100vw" alt="" loading="lazy">
+      <!-- Lazy so only the hero for the current theme loads; high priority so it still comes first. -->
+      <img class="dalbit-hero-bg" data-t="dark" src={heroImage.src} srcset={heroImage.srcSet.attribute} sizes="100vw" alt="" loading="lazy" fetchpriority="high">
+      <img class="dalbit-hero-bg" data-t="light" src={heroDayImage.src} srcset={heroDayImage.srcSet.attribute} sizes="100vw" alt="" loading="lazy" fetchpriority="high">
       <Image class="dalbit-icon" src={app.icon} alt="" widths={[148, 296]} sizes="148px" loading="eager" />
       <h1 id="hero-title" class="dalbit-title"><T {...app.name} /></h1>
-      <p class="dalbit-lead"><T en="First games to play, learn and grow." ko="놀면서 자라는 우리 아이 첫 게임" /></p>
+      <p class="dalbit-lead"><T en="Thirteen offline mini-games for two- and three-year-olds." ko="두세 살 아이를 위한 오프라인 미니게임 13가지" /></p>
       <StoreButton url={app.appStoreUrl} devices={app.devices} />
       <Image class="dalbit-bunny" src={bunny} alt="" width={150} loading="eager" />
     </section>
@@ -123,7 +118,7 @@ const support = [
         <ul class="game-list">
           {games.map(game => (
             <li>
-              <Image src={game.src} alt="" widths={[240, 480]} sizes="(min-width: 1000px) 270px, (min-width: 640px) 30vw, 64vw" loading="eager" decoding="async" fetchpriority="low" />
+              <Image src={game.src} alt="" widths={[240, 480]} sizes="(min-width: 1000px) 270px, (min-width: 640px) 30vw, 64vw" loading="lazy" decoding="async" />
               <h3><T {...game.name} /></h3>
               <p class="skill"><T {...game.skill} /></p>
             </li>

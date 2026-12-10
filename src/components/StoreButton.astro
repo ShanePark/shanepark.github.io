@@ -5,7 +5,7 @@ const { url, devices } = Astro.props;
 ---
 <div class="store-slot">
   {url ? (
-    <a class="store-badge" href={url}>
+    <a class="store-badge" href={url} target="_blank" rel="noopener">
       <img data-l="en" src="/badges/app-store-en.svg" alt="Download on the App Store" width="120" height="40" />
       <img data-l="ko" lang="ko" src="/badges/app-store-ko.svg" alt="App Store에서 다운로드" width="129.70071" height="40" />
     </a>

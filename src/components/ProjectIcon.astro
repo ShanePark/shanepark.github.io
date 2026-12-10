@@ -1,0 +1,11 @@
+---
+// A project's app icon, or its monogram tile when it has no artwork.
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+interface Props { project: Project; size: number; class?: string; loading?: 'lazy' | 'eager' }
+const { project, size, class: cls = '', loading = 'lazy' } = Astro.props;
+const mono = project.monogram ?? { letters: project.name.en.slice(0, 2), hue: 220 };
+---
+{project.icon
+  ? <Image class={`project-icon ${cls}`} src={project.icon} alt="" widths={[size, size * 2]} sizes={`${size}px`} loading={loading} />
+  : <span class={`project-icon project-mono ${cls}`} style={`--h: ${mono.hue}`} aria-hidden="true">{mono.letters}</span>}

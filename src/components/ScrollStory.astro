@@ -5,7 +5,8 @@ import T from './T.astro';
 import type { Text } from '../data/apps';
 
 // The phone and its caption pin together; scrolling steps through the screens while
-// each caption fades in place. Without the script the captions read as a plain list.
+// each caption fades in place. Without the script, or with reduced motion, each screen
+// sits above its caption in an ordinary list.
 interface Props {
   items: { screen: { en: ImageMetadata; ko: ImageMetadata }; alt: string; title: Text; text: Text }[];
 }
@@ -16,7 +17,7 @@ const sizes = '(min-width: 900px) 320px, 64vw';
   <div class="story-stage">
     <div class="phone story-phone">
       {items.map((item, i) => (
-        <div class:list={['story-screen', { 'is-active': i === 0 }]}>
+        <div class:list={['story-screen', { 'is-active': i === 0 }]} style={`--i: ${i}`}>
           {item.screen.en === item.screen.ko ? (
             <Image src={item.screen.en} alt={item.alt} widths={[300, 450, 640]} sizes={sizes} loading={i === 0 ? 'eager' : 'lazy'} />
           ) : (
@@ -31,7 +32,7 @@ const sizes = '(min-width: 900px) 320px, 64vw';
     <div class="story-copy">
       <ol class="story-captions">
         {items.map((item, i) => (
-          <li class:list={['story-caption', { 'is-active': i === 0 }]}>
+          <li class:list={['story-caption', { 'is-active': i === 0 }]} style={`--i: ${i}`}>
             <p class="story-count">{String(i + 1).padStart(2, '0')}</p>
             <h3><T {...item.title} /></h3>
             <p><T {...item.text} /></p>
@@ -46,7 +47,7 @@ const sizes = '(min-width: 900px) 320px, 64vw';
 </div>
 <script is:inline>
   // Split the story's scroll length into equal steps and activate the matching screen, caption and dot.
-  document.querySelectorAll('[data-story]').forEach(story => {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-story]').forEach(story => {
     const groups = ['.story-screen', '.story-caption', '.story-dots li'].map(s => [...story.querySelectorAll(s)]);
     const count = groups[0].length;
     let current = 0;

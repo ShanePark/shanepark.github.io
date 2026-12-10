@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from './Base.astro';
 import T from '../components/T.astro';
-import TopbarActions from '../components/TopbarActions.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { appById, type Text } from '../data/apps';
 import { docSites } from '../data/docs';
@@ -33,19 +33,13 @@ const site = docSites[appId];
   themeColorDark={site.themeColorDark}
   theme={site.theme}
 >
+  <SiteHeader crumb={{ name: app.name, href: app.path, icon: app.icon }} />
   <header class="doc-hero">
-    <div class="topbar">
-      <a class="topbar-brand" href={app.path}>
-        <Image src={app.icon} alt="" width={40} height={40} />
-        <span class="brand-name"><T {...app.name} /></span>
-      </a>
-      <TopbarActions />
-    </div>
     <a class="doc-app" href={app.path}>
       <Image class="doc-icon" src={app.icon} alt="" widths={[84, 168]} sizes="84px" loading="eager" />
       <span class="doc-app-name"><T {...app.name} /></span>
     </a>
-    <nav class="doc-tabs" aria-label="Pages · 페이지">
+    <nav class="doc-tabs" aria-label="Pages" data-ko-label="페이지">
       {site.pages.map(p => (
         <a href={p.file} aria-current={p.file === page ? 'page' : undefined}><T en={p.en} ko={p.ko} /></a>
       ))}

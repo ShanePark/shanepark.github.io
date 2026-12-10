@@ -18,7 +18,7 @@
   --shadow: 0 12px 34px rgba(58, 38, 128, 0.12);
   --soft-shadow: 0 3px 12px rgba(58, 38, 128, 0.12);
   --chip: rgba(255, 255, 255, 0.78);
-  --on-accent: #fff;
+  --on-accent: #2a0f1d;
   --title: #33237a;
   --title-glow: 0 2px 18px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.8);
   --lead-glow: 0 1px 12px rgba(255, 255, 255, 0.95);
@@ -57,7 +57,7 @@
   color: var(--peach);
 }
 
-.theme-dalbit .phone {
+.theme-dalbit :is(.phone, .story:not(.is-ready) .story-screen) {
   background: #0b0a22;
   box-shadow: var(--shadow), inset 0 0 0 2px #3b2f78;
 }

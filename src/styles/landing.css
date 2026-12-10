@@ -137,7 +137,9 @@
   padding: 56px 0 24px;
 }
 
-.phone {
+/* Without the pinned story (scroll.css), each story screen gets a frame of its own. */
+.phone,
+.story:not(.is-ready) .story-screen {
   position: relative;
   padding: 7px;
   border-radius: 34px;
@@ -146,7 +148,8 @@
 }
 
 /* Dynamic Island, sized from an iPhone's 126 x 37 pt island on a 393 pt wide screen. */
-.phone::after {
+.phone::after,
+.story:not(.is-ready) .story-screen::after {
   content: "";
   position: absolute;
   z-index: 1;

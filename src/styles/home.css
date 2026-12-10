@@ -1,133 +1,916 @@
-/* Apps home */
+/* Portfolio home: a short hero beside a home-screen panel of projects, then a preview banner for the clicked icon. */
+
+/* :where keeps this reset below the component rules, so it never strips their padding. */
+:where(.home-hero, .home-spotlight) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Project icons and monogram tiles */
+
+.project-icon {
+  display: block;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 22%;
+  object-fit: cover;
+}
+
+.project-mono {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, hsl(var(--h) 72% 64%), hsl(calc(var(--h) + 28) 62% 46%));
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Hero */
 
 .home-hero {
-  padding: calc(96px + env(safe-area-inset-top)) 0 12px;
-  text-align: center;
+  padding: calc(92px + env(safe-area-inset-top)) 0 56px;
   background:
-    radial-gradient(ellipse at 50% -20%, var(--sky), transparent 70%);
+    radial-gradient(ellipse at 18% -10%, var(--sky), transparent 60%),
+    radial-gradient(ellipse at 100% 24%, var(--peach-soft), transparent 55%);
+}
+
+.home-hero-inner {
+  display: grid;
+  gap: 36px;
+  align-items: center;
 }
 
 .home-hero h1 {
   margin: 0;
-  font-size: clamp(2.2rem, 1.5rem + 3.4vw, 3.6rem);
+  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.7rem);
   font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
 }
 
-.home-topbar-title {
+.home-lead {
+  max-width: 34rem;
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
+  word-break: keep-all;
+}
+
+/* Shared pill buttons */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
   font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--soft-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.app-list {
+.pill:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.pill-strong {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.pill svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pill-icon {
+  width: 46px;
+  padding: 0;
+}
+
+/* Home-screen panel */
+
+.home-screen {
+  min-width: 0;
+  padding: 16px 16px 14px;
+  border: 1px solid color-mix(in srgb, var(--paper) 75%, transparent);
+  border-radius: 38px;
+  background: color-mix(in srgb, var(--paper) 58%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Category tab bar: a glyph per category, the chosen one on a peach tile, with its count at the tile's corner.
+   The name stays in the accessibility tree and shows as a bubble on hover or keyboard focus. */
+.screen-tabs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 26px;
-  margin: 44px 0 0;
-  padding: 0 0 80px;
-  list-style: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
-@media (min-width: 760px) {
-  .app-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px;
+.screen-tabs button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+/* A line in the gap after "All" sets it apart from the categories without moving the tabs off their columns. */
+.screen-tabs button:first-child::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -3.5px;
+  width: 1px;
+  height: 26px;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 40px;
+  border-radius: 14px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tab-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen-tabs button:hover {
+  color: var(--ink);
+}
+
+.screen-tabs button:hover .tab-icon {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.screen-tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.screen-tabs button[aria-selected="true"] .tab-icon {
+  background: var(--peach-deep);
+  color: #fff;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--peach-deep) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.screen-tabs button:focus-visible {
+  outline: 3px solid var(--peach-deep);
+  outline-offset: -3px;
+}
+
+.tab-name {
+  position: absolute;
+  z-index: 2;
+  /* Above the tab, so it never covers the app icons below. */
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.screen-tabs button:focus-visible .tab-name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .screen-tabs button:hover .tab-name {
+    opacity: 1;
   }
 }
 
-.app-card {
+.tab-count {
+  position: absolute;
+  top: 3px;
+  /* Just past the tile's rounded corner, so the badge never covers the glyph or its tile. */
+  left: calc(50% + 21px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.64rem;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 16%, transparent);
+  transition: color 0.2s ease;
+}
+
+.screen-tabs button[aria-selected="true"] .tab-count {
+  /* Darkened in light mode so the small digits stay readable on white. */
+  color: color-mix(in srgb, var(--peach-deep) 60%, var(--ink));
+}
+
+/* White would wash out on the pale peach tile at night. */
+:root[data-theme="dark"] .screen-tabs button[aria-selected="true"] .tab-icon {
+  color: var(--on-accent);
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  /* Same side inset and column gap as the tab bar, so each tab sits over its column of icons. */
+  gap: 12px 6px;
+  /* Three rows, one of them with a two-line label, so switching folders never makes the panel jump. */
+  min-height: 384px;
+  padding: 18px 6px 10px;
+}
+
+.screen-app {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The icon whose project the banner shows: a ring that follows the icon's shape. */
+.screen-app[aria-pressed="true"] .screen-icon {
+  outline: 2.5px solid var(--peach-deep);
+  outline-offset: 3px;
+}
+
+.screen-app:focus-visible {
+  outline: 3px solid var(--peach-deep);
+  outline-offset: 2px;
+}
+
+.screen-icon {
+  width: min(68px, 100%);
+  font-size: 1.3rem;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.screen-app:hover .screen-icon,
+.screen-app:focus-visible .screen-icon {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.screen-app:active .screen-icon {
+  transform: scale(0.94);
+}
+
+
+.screen-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Dock: link icons at app-icon size with labels below, like a home-screen dock. It uses the grid's
+   four columns, with the two links under the middle two, so they line up with the icons above. */
+.screen-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+  padding: 12px 6px 10px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent), 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+:root[data-theme="dark"] .screen-dock {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow: none;
+}
+
+.screen-dock a:first-child {
+  grid-column: 2;
+}
+
+.screen-dock a {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dock-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 26%;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: transform 0.2s ease;
+}
+
+.screen-dock a:hover .dock-icon {
+  transform: translateY(-3px);
+}
+
+/* Clay-like tile to sit with the illustrated icons; the GitHub mark on it stays unmodified. */
+.dock-github {
+  background: radial-gradient(120% 90% at 28% 18%, #4a4f5c 0%, #1b1d23 70%);
+  box-shadow: inset 0 3px 4px rgb(255 255 255 / 0.22), inset 0 -5px 8px rgb(0 0 0 / 0.28), 0 6px 14px color-mix(in srgb, var(--ink) 22%, transparent);
+  color: #fff;
+}
+
+.dock-github svg {
+  width: 36px;
+  height: 36px;
+  fill: currentColor;
+}
+
+/* Preview banner: one card per project stacked in the same cell, so the deck keeps the tallest
+   card's height and clicking another icon swaps the card without moving the page. */
+
+.home-spotlight {
+  min-width: 0;
+}
+
+.spotlight-deck {
+  display: grid;
+}
+
+.spotlight {
+  grid-area: 1 / 1;
+  display: grid;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  border-radius: 34px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  /* The new card fades in on top while the old one stays put underneath, then the old one hides. */
+  transition: opacity 0s linear 0.2s, visibility 0s linear 0.2s;
+}
+
+.spotlight[data-active] {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s ease, visibility 0s;
+}
+
+@media (min-width: 860px) {
+  .spotlight {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+
+.spotlight-copy {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 30px;
-  background: var(--paper);
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: var(--shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  gap: 16px;
+  padding: clamp(24px, 4vw, 44px);
 }
 
-.app-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 18%, transparent);
+
+
+
+.spotlight-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.app-card:focus-visible {
-  outline: 3px solid var(--peach-deep);
-  outline-offset: 4px;
-  border-radius: 30px;
-}
-
-.app-cover {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.app-body {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 18px;
-  align-items: start;
-  padding: 0 24px 24px;
-}
-
-.app-icon {
-  width: 96px;
-  height: 96px;
-  margin-top: -40px;
-  border-radius: 24px;
-  border: 4px solid var(--paper);
+.spotlight-icon {
+  flex: none;
+  width: 72px;
   box-shadow: var(--soft-shadow);
 }
 
-.app-body h2 {
-  margin-top: 14px;
-  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
+.spotlight h2 {
+  font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.3rem);
   text-align: left;
 }
 
-.app-body p {
-  grid-column: 1 / -1;
-  margin: 14px 0 0;
+.spotlight-platforms {
+  margin: 2px 0 0;
   color: var(--ink-soft);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
-.app-meta {
-  grid-column: 1 / -1;
+.spotlight-tagline {
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.spotlight-summary {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.spotlight-stack {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-  font-size: 0.85rem;
-  font-weight: 800;
+  gap: 6px;
 }
 
-.chip {
-  padding: 4px 12px;
+.spotlight-stack li {
+  padding: 3px 11px;
   border-radius: 999px;
   background: var(--leaf-soft);
   color: var(--leaf-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
-.chip-soon {
-  background: var(--butter);
-  color: var(--ink);
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
-.app-go {
-  margin-left: auto;
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.spotlight-actions .pill:not(.pill-strong) {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  box-shadow: none;
+}
+
+.spotlight-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 300px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, #ffb38f 70%, transparent), transparent 55%),
+    radial-gradient(circle at 85% 75%, color-mix(in srgb, #6fd1c4 60%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--peach-soft), var(--sky));
+  order: -1;
+}
+
+@media (min-width: 860px) {
+  .spotlight-stage {
+    order: 0;
+    min-height: 460px;
+  }
+}
+
+.stage-shot {
+  position: absolute;
+  bottom: -14%;
+  width: clamp(120px, 32%, 220px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stage-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(40, 24, 16, 0.28);
+}
+
+.stage-shot-1 {
+  z-index: 2;
+  bottom: -8%;
+}
+
+.stage-shot-2 {
+  z-index: 1;
+  transform: translateX(-62%) rotate(-7deg);
+}
+
+.stage-shot-3 {
+  z-index: 1;
+  transform: translateX(62%) rotate(7deg);
+}
+
+.spotlight:hover .stage-shot-1 {
+  transform: translateY(-10px);
+}
+
+.spotlight:hover .stage-shot-2 {
+  transform: translateX(-70%) rotate(-9deg);
+}
+
+.spotlight:hover .stage-shot-3 {
+  transform: translateX(70%) rotate(9deg);
+}
+
+/* Stage art for covers, desktop windows and icon-only projects */
+
+.stage-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage-window {
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 92%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 22px 50px rgba(40, 24, 16, 0.28);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.spotlight-stage.is-desktop:not(:has(.stage-phone)) .stage-window {
+  left: 9%;
+}
+
+.stage-window-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+
+.stage-window-bar i {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--button-bg);
-  color: var(--button-ink);
-  font-size: 1.2rem;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.stage-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stage-phone {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  bottom: -12%;
+  width: clamp(96px, 25%, 150px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stage-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(40, 24, 16, 0.3);
+}
+
+.spotlight:hover .stage-window {
+  transform: translateX(-10px);
+}
+
+.spotlight:hover .stage-phone {
+  transform: translateY(-10px);
+}
+
+.stage-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  font-size: 3rem;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 22px 50px rgba(40, 24, 16, 0.25);
+}
+
+/* Phones */
+
+@media (max-width: 480px) {
+  .home-screen {
+    margin-inline: -6px;
+    padding: 12px 10px 10px;
+    border-radius: 30px;
+  }
+
+  .screen-grid {
+    min-height: 380px;
+  }
+
+  .screen-label {
+    font-size: 0.7rem;
+  }
+
+
+
+  .spotlight {
+    border-radius: 28px;
+  }
+
+  .spotlight-stage {
+    min-height: 260px;
+  }
+
+  .stage-shot {
+    width: 36%;
+  }
+
+  .spotlight-actions .pill {
+    flex: 1 1 auto;
+  }
+
+  /* The main button takes its own row so the other links never leave one stranded below. */
+  .spotlight-actions .pill-strong {
+    flex-basis: 100%;
+  }
+
+  .spotlight-actions .pill-icon {
+    flex: none;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight,
+  .spotlight[data-active],
+  .screen-icon,
+  .stage-shot,
+  .stage-window,
+  .stage-phone,
+  .pill,
+  .tab-icon,
+  .dock-icon {
+    transition: none;
+  }
+}
+
+/* Wide screens: the headline and the preview banner share the left column beside the app panel,
+   so the whole page, footer included, fits one screen on common laptop and desktop sizes.
+   Narrow screens stack headline, panel, then banner. */
+@media (min-width: 900px) {
+  body:has(.home-hero) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  body:has(.home-hero) main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .home-hero {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding: calc(80px + env(safe-area-inset-top)) 0 24px;
+  }
+
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-rows: auto 1fr;
+    gap: 26px 40px;
+    align-items: stretch;
+  }
+
+  /* Panel and banner end on the same line; whichever is shorter takes the slack (the panel below its grid). */
+  .home-screen {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .screen-grid {
+    flex: 1;
+    align-content: start;
+  }
+
+  .home-spotlight {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spotlight-deck {
+    flex: 1;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.2rem, 1.2rem + 1.8vw, 2.9rem);
+  }
+
+  .home-lead {
+    margin-top: 10px;
+    font-size: 1rem;
+  }
+
+  .screen-grid {
+    /* Three rows of 60px icons, one with a two-line label. */
+    min-height: 358px;
+  }
+
+  .screen-icon,
+  .dock-icon {
+    width: min(60px, 100%);
+    height: auto;
+  }
+
+  .dock-icon {
+    height: 60px;
+  }
+
+  .spotlight {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  }
+
+  .spotlight-copy {
+    gap: 12px;
+    padding: 28px;
+  }
+
+  .spotlight-icon {
+    width: 60px;
+  }
+
+  .spotlight h2 {
+    font-size: 1.6rem;
+  }
+
+  /* The column is narrow, so long summaries stop at three lines; the project page has the rest. */
+  .spotlight-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .spotlight-stage {
+    /* Grows with the window, so taller screens get a larger stage instead of empty space. */
+    min-height: clamp(270px, 100svh - 420px, 420px);
+  }
+
+  .stage-shot {
+    width: clamp(110px, 46%, 190px);
+  }
+
+  .stage-shot-2 {
+    transform: translateX(-46%) rotate(-7deg);
+  }
+
+  .stage-shot-3 {
+    transform: translateX(46%) rotate(7deg);
+  }
+
+  .spotlight:hover .stage-shot-2 {
+    transform: translateX(-52%) rotate(-9deg);
+  }
+
+  .spotlight:hover .stage-shot-3 {
+    transform: translateX(52%) rotate(9deg);
+  }
+
+  .stage-phone {
+    width: clamp(90px, 34%, 130px);
+  }
+
+  .site-footer {
+    padding-block: 14px 16px;
+  }
+}
+
+/* Short laptop screens: tighten the panel a little more. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .home-hero {
+    padding-top: calc(72px + env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+
+  .home-hero-inner {
+    row-gap: 18px;
+  }
+
+  .screen-grid {
+    min-height: 318px;
+    row-gap: 8px;
+    padding-top: 12px;
+  }
+
+  .screen-app {
+    gap: 7px;
+  }
+
+  .screen-icon,
+  .dock-icon {
+    width: min(54px, 100%);
+  }
+
+  .dock-icon {
+    height: 54px;
+  }
+
+  .spotlight-copy {
+    gap: 10px;
+    padding: 22px;
+  }
+}
+
+/* Small laptops (1366×768 screens leave about 640px for the page). */
+@media (min-width: 900px) and (max-height: 680px) {
+  .home-hero {
+    padding-top: calc(66px + env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+
+  .home-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .screen-grid {
+    min-height: 0;
+    padding-top: 8px;
+  }
+
+  .screen-icon,
+  .dock-icon {
+    width: min(50px, 100%);
+  }
+
+  .dock-icon {
+    height: 50px;
+  }
+
+  .screen-dock {
+    padding-block: 8px 6px;
+  }
 }

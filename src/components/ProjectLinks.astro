@@ -1,0 +1,16 @@
+---
+// A project's outside links (site, App Store, GitHub) as pills; each opens in a new tab.
+import T from './T.astro';
+import type { Project } from '../data/projects';
+interface Props { project: Project }
+const { links } = Astro.props.project;
+const githubIcon = 'M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21';
+---
+{links.live && <a class="pill" href={links.live} target="_blank" rel="noopener"><T en="Open site" ko="사이트 열기" /></a>}
+{links.appStore && <a class="pill" href={links.appStore} target="_blank" rel="noopener">App Store</a>}
+{links.github && (
+  <a class="pill pill-icon" href={links.github} target="_blank" rel="noopener" title="GitHub">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={githubIcon} /></svg>
+    <span class="visually-hidden">GitHub</span>
+  </a>
+)}

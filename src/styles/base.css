@@ -16,7 +16,7 @@
   --soft-shadow: 0 3px 12px rgba(74, 47, 34, 0.12);
   /* Frosted pills that sit over artwork: toggles, the hero lead, device chips. */
   --chip: rgba(255, 255, 255, 0.8);
-  --on-accent: #fff;
+  --on-accent: #4a2f22;
   --gutter: max(16px, env(safe-area-inset-left));
   color-scheme: light;
 }
@@ -150,27 +150,118 @@ h3 {
   padding: max(12px, env(safe-area-inset-top)) var(--gutter) 12px;
 }
 
+/* The trail sits on the same pill as the toggles on the right, so it reads on any backdrop. */
+.topbar-trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  background: var(--chip);
+  box-shadow: var(--soft-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.brand-mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
 .topbar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: 40px;
   color: var(--ink);
   text-decoration: none;
   font-weight: 800;
   font-size: 0.98rem;
+  white-space: nowrap;
 }
 
-.topbar-brand img {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+.topbar-sep {
+  color: var(--faint);
+  font-weight: 700;
+}
+
+.topbar-crumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 40px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+a.topbar-crumb:hover,
+.topbar-brand:hover {
+  color: var(--peach-deep);
+}
+
+.topbar-crumb img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   box-shadow: var(--soft-shadow);
 }
 
-@media (max-width: 420px) {
-  .topbar-brand .brand-name {
-    display: none !important;
+.crumb-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones keep only the icon on screen; the name stays for screen readers. */
+/* Phones: with a crumb, the planet mark alone leads home, leaving the crumb room for its name. */
+@media (max-width: 560px) {
+  .topbar-trail:has(.topbar-crumb) .brand-name,
+  .topbar-crumb:has(img) .crumb-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The shared top bar stays put, turning to frosted glass once the page moves. */
+.topbar.is-floating {
+  position: fixed;
+  background: var(--glass);
+  box-shadow: 0 1px 0 var(--line);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+}
+
+/* Clear by default and frosted only as the page scrolls, so a page too short to scroll, whose
+   scroll timeline is then inactive, keeps a clear bar. */
+@supports (animation-timeline: scroll()) {
+  .topbar.is-floating {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: topbar-glass linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 30vh;
+  }
+
+  @keyframes topbar-glass {
+    to {
+      background: var(--glass);
+      box-shadow: 0 1px 0 var(--line);
+      backdrop-filter: saturate(1.6) blur(18px);
+      -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    }
   }
 }
 

@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
-import TopbarActions from '../../components/TopbarActions.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import StoreButton from '../../components/StoreButton.astro';
 import ScrollStory from '../../components/ScrollStory.astro';
 import Promises from '../../components/Promises.astro';
@@ -94,27 +94,21 @@ const promises = [
   themeColor="#bfe3f7"
   themeColorDark="#1a2541"
 >
-  <header class="topbar is-floating">
-    <a class="topbar-brand" href="/">
-      <Image src={app.icon} alt="" width={40} height={40} />
-      <span class="brand-name"><T {...app.name} /></span>
-    </a>
-    <TopbarActions />
-  </header>
+  <SiteHeader crumb={{ name: app.name, icon: app.icon }} />
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
       {heroes.map(hero => (
         <picture class="hero-sky" data-t={hero.theme}>
           <source media="(min-aspect-ratio: 4/5)" srcset={hero.wide.srcSet.attribute} sizes="100vw">
-          <img src={hero.tall.src} srcset={hero.tall.srcSet.attribute} sizes="100vw" alt="" width={hero.tall.attributes.width} height={hero.tall.attributes.height} loading="lazy">
+          <img src={hero.tall.src} srcset={hero.tall.srcSet.attribute} sizes="100vw" alt="" width={hero.tall.attributes.width} height={hero.tall.attributes.height} loading="lazy" fetchpriority="high">
         </picture>
       ))}
       <div class="hero-inner">
         <h1 id="hero-title" class="wordmark">
           <Image src={wordmark} alt="루루 어드벤처 · Lulu’s Little Adventures" widths={[400, 792]} sizes="min(620px, 92vw)" loading="eager" />
         </h1>
-        <p class="hero-lead"><T en="A picture-only world for little explorers." ko="그림만으로 떠나는 꼬마 탐험" /></p>
+        <p class="hero-lead"><T en="An exploring game for children around three: five places, nothing to read." ko="세 살 무렵 아이가 글 없이 다섯 곳을 돌아다니는 탐험 게임" /></p>
         <StoreButton url={app.appStoreUrl} devices={app.devices} />
       </div>
       <Image class="hero-mascot" src={lulu} alt="" width={240} loading="eager" />

@@ -2,53 +2,267 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
-import TopbarActions from '../components/TopbarActions.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { apps } from '../data/apps';
+import ProjectIcon from '../components/ProjectIcon.astro';
+import ProjectLinks from '../components/ProjectLinks.astro';
+import { categories, hasPage, shotViews, variantAttrs, visibleProjects, type Project, type Shot } from '../data/projects';
+import blogIcon from '../assets/home/blog-icon.webp';
 import '../styles/home.css';
+
+const BLOG = 'https://shanepark.tistory.com/';
+const GITHUB = 'https://github.com/ShanePark';
+
+// A project with a page of its own links to it from the preview banner.
+const pageHref = (p: Project) => p.links.page ?? `/projects/${p.id}.html`;
+// Own landing pages on other sites (Dutypark) open in a new tab, like every external link.
+const pageTarget = (p: Project) => (/^https?:/.test(pageHref(p)) ? { target: '_blank', rel: 'noopener' } : {});
+const count = (id: string) => (id === 'all' ? visibleProjects.length : visibleProjects.filter(p => p.categories.includes(id as Project['categories'][number])).length);
+const tabs = categories.filter(c => count(c.id) > 0);
+
+// The preview banner opens on the featured project and switches to whichever icon is clicked.
+const initialId = (visibleProjects.find(p => p.featured) ?? visibleProjects[0]).id;
+
+type Stage =
+  | { kind: 'cover'; cover: NonNullable<Project['cover']> }
+  | { kind: 'phones'; phones: Shot[][] }
+  | { kind: 'desktop'; desktop: Shot[]; phone?: Shot[] }
+  | { kind: 'icon' };
+
+/** Picks the banner art: the cover, a fan of phones, a window with a phone beside it, or the icon alone. */
+const stageOf = (p: Project): Stage => {
+  if (p.cover) return { kind: 'cover', cover: p.cover };
+  const all = shotViews(p.shots);
+  const phones = all.filter(v => v[0].kind === 'phone');
+  const desktop = all.find(v => v[0].kind === 'desktop');
+  if (all[0]?.[0].kind === 'phone' && phones.length > 1) return { kind: 'phones', phones: phones.slice(0, 3) };
+  if (desktop) return { kind: 'desktop', desktop, phone: phones[0] };
+  if (phones.length) return { kind: 'phones', phones };
+  return { kind: 'icon' };
+};
+
+/** The first sentence of the summary keeps the banner short where the project's page has the rest. */
+const firstSentence = (text: string) => {
+  const match = text.match(/^.+?[.!?](?=\s|$)/);
+  return match ? match[0] : text;
+};
+
+// Tab glyphs, one per category, drawn on a 24px grid with round strokes.
+const tabIcons: Record<string, string> = {
+  all: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  game: '<path d="M7.6 7h8.8a4.6 4.6 0 0 1 4.5 5.5l-.8 4.1a2.6 2.6 0 0 1-4.4 1.3L14 16h-4l-1.7 1.9a2.6 2.6 0 0 1-4.4-1.3l-.8-4.1A4.6 4.6 0 0 1 7.6 7z"/><path d="M8.2 9.8v3.4M6.5 11.5h3.4M15.2 10.6h.01M17 12.6h.01"/>',
+  life: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 5.8a3 3 0 0 1 0 5.4M17 14.2a5.5 5.5 0 0 1 3.5 4.8"/>',
+  tool: '<path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.2 6.5l-2.4 11"/>',
+  writing: '<path d="M4 20l1.2-4.6L15.9 4.7a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8z"/><path d="M13.8 6.8l3.4 3.4"/>',
+};
+// GitHub's official mark (Octicons mark-github), used unmodified per GitHub's logo guidelines.
+const githubMark = 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';
 ---
 <Base
-  title="Apps by Shane Park"
-  titleKo="Shane Park의 앱"
-  description="Gentle, ad-free games for little children on iPhone and iPad."
+  title="Shane Park"
+  titleKo="Shane Park"
+  description="Shane Park builds software people actually use, starting from problems he and the people around him run into."
+  ogImage="/og.jpg"
 >
-  <header class="topbar">
-    <span class="topbar-brand home-topbar-title">Shane Park</span>
-    <TopbarActions />
-  </header>
+  <SiteHeader />
 
   <main>
     <section class="home-hero" aria-labelledby="home-title">
-      <div class="wrap">
-        <h1 id="home-title"><T en="Little games for little ones" ko="아이를 위한 작은 게임들" /></h1>
-        <p class="section-lead"><T en="No ads, no purchases, no data collected." ko="광고도, 결제도, 정보 수집도 없어요." /></p>
+      <div class="wrap home-hero-inner">
+        <div class="home-copy">
+          <h1 id="home-title"><T en="I build software." ko="소프트웨어를 만들어요." /></h1>
+          <p class="home-lead">
+            <T
+              en="My projects start with problems that I and the people around me run into. I make things people actually use, and keep improving them after they ship."
+              ko="저와 주변 사람들이 겪는 불편에서 시작해요. 실제로 쓰는 사람이 있는 걸 만들고, 배포한 뒤에도 계속 개선해요."
+            />
+          </p>
+        </div>
+
+        <div class="home-screen">
+          <div class="screen-tabs" role="tablist" aria-label="Categories" data-ko-label="분류">
+            {tabs.map((c, i) => (
+              <button
+                id={`tab-${c.id}`}
+                role="tab"
+                type="button"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                aria-controls="project-grid"
+                tabindex={i === 0 ? 0 : -1}
+                data-filter={c.id}
+              >
+                <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={tabIcons[c.id]} /></span>
+                <span class="tab-name"><T {...c.name} /></span><span class="tab-count">{count(c.id)}</span>
+              </button>
+            ))}
+          </div>
+
+          <ul class="screen-grid" id="project-grid" role="tabpanel" aria-labelledby="tab-all">
+            {visibleProjects.map((p, i) => (
+              <li data-cats={p.categories.join(' ')} style={`view-transition-name: app-${p.id}`}>
+                <button class="screen-app" type="button" data-preview={p.id} aria-controls="preview-deck" aria-pressed={p.id === initialId ? 'true' : 'false'}>
+                  <ProjectIcon project={p} size={68} class="screen-icon" loading={i < 8 ? 'eager' : 'lazy'} />
+                  <span class="screen-label"><T {...p.name} /></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <nav class="screen-dock" aria-label="Links" data-ko-label="바로가기">
+            <a href={BLOG} target="_blank" rel="noopener">
+              <Image class="dock-icon" src={blogIcon} alt="" widths={[68, 136]} sizes="68px" />
+              <T en="Tech blog" ko="기술 블로그" />
+            </a>
+            <a href={GITHUB} target="_blank" rel="noopener">
+              <span class="dock-icon dock-github" aria-hidden="true"><svg viewBox="0 0 16 16"><path d={githubMark} /></svg></span>
+              GitHub
+            </a>
+          </nav>
+        </div>
+
+        <section class="home-spotlight" aria-label="Preview" data-ko-label="미리보기">
+          <div class="spotlight-deck" id="preview-deck" data-deck>
+            {visibleProjects.map(p => {
+              const stage = stageOf(p);
+              const on = p.id === initialId;
+              const page = hasPage(p);
+              const StageTag = page ? 'a' : 'div';
+              return (
+                <article class="spotlight" data-project={p.id} data-active={on ? '' : undefined} inert={!on}>
+                  <div class="spotlight-copy">
+                    <div class="spotlight-head">
+                      <ProjectIcon project={p} size={72} class="spotlight-icon" />
+                      <div>
+                        <h2><T {...p.name} /></h2>
+                        <p class="spotlight-platforms">{p.platforms.join(' · ')}</p>
+                      </div>
+                    </div>
+                    <p class="spotlight-tagline"><T {...p.tagline} /></p>
+                    <p class="spotlight-summary">{page ? <T en={firstSentence(p.summary.en)} ko={firstSentence(p.summary.ko)} /> : <T {...p.summary} />}</p>
+                    <ul class="spotlight-stack" aria-label="Stack" data-ko-label="기술 스택">
+                      {p.stack.slice(0, 6).map(s => <li>{s}</li>)}
+                    </ul>
+                    <div class="spotlight-actions">
+                      {page && (
+                        <a class="pill pill-strong" href={pageHref(p)} {...pageTarget(p)}>
+                          <T en="Take a look" ko="자세히 보기" /> <span aria-hidden="true">→</span>
+                        </a>
+                      )}
+                      <ProjectLinks project={p} />
+                    </div>
+                  </div>
+
+                  <StageTag class={`spotlight-stage is-${stage.kind}`} {...(page ? { href: pageHref(p), ...pageTarget(p), tabindex: '-1' } : {})} aria-hidden="true">
+                    {stage.kind === 'cover' && (
+                      <>
+                        <Image class="stage-cover" src={stage.cover.light} alt="" widths={[640, 1100]} sizes="(min-width: 860px) 560px, 100vw" loading="lazy" data-t="light" />
+                        <Image class="stage-cover" src={stage.cover.dark} alt="" widths={[640, 1100]} sizes="(min-width: 860px) 560px, 100vw" loading="lazy" data-t="dark" />
+                      </>
+                    )}
+                    {stage.kind === 'phones' && stage.phones.map((view, i) => (
+                      <span class={`stage-shot stage-shot-${i + 1}`}>
+                        {view.map(shot => <Image src={shot.src} alt="" widths={[220, 440]} sizes="(min-width: 900px) 220px, 34vw" loading="lazy" {...variantAttrs(view, shot)} />)}
+                      </span>
+                    ))}
+                    {stage.kind === 'desktop' && (
+                      <>
+                        <span class="stage-window">
+                          <span class="stage-window-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                          {stage.desktop.map(shot => <Image src={shot.src} alt="" widths={[560, 1000]} sizes="(min-width: 860px) 520px, 90vw" loading="lazy" {...variantAttrs(stage.desktop, shot)} />)}
+                        </span>
+                        {stage.phone && (
+                          <span class="stage-phone">
+                            {stage.phone.map(shot => <Image src={shot.src} alt="" widths={[160, 320]} sizes="160px" loading="lazy" {...variantAttrs(stage.phone!, shot)} />)}
+                          </span>
+                        )}
+                      </>
+                    )}
+                    {stage.kind === 'icon' && <ProjectIcon project={p} size={150} class="stage-icon" />}
+                  </StageTag>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </section>
 
-    <div class="wrap">
-      <ul class="app-list">
-        {apps.map(app => (
-          <li>
-            <a class="app-card" href={app.path}>
-              {(['light', 'dark'] as const).map(theme => (
-                <Image class="app-cover" data-t={theme} src={app.cover[theme]} alt="" widths={[560, 1120]} sizes="(min-width: 760px) 545px, 100vw" loading="lazy" />
-              ))}
-              <div class="app-body">
-                <Image class="app-icon" src={app.icon} alt="" widths={[96, 192]} sizes="96px" />
-                <h2><T {...app.name} /></h2>
-                <p><T {...app.tagline} /></p>
-                <div class="app-meta">
-                  <span class="chip">{app.devices}</span>
-                  {!app.appStoreUrl && <span class="chip chip-soon"><T en="Coming soon" ko="출시 예정" /></span>}
-                  <span class="app-go" aria-hidden="true">→</span>
-                </div>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
   </main>
 
   <SiteFooter />
 </Base>
+
+<script is:inline>
+  (() => {
+    const tabs = [...document.querySelectorAll('[data-filter]')];
+    const grid = document.getElementById('project-grid');
+    const items = [...grid.querySelectorAll('[data-cats]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const valid = tabs.map(t => t.dataset.filter);
+
+    // The preview banner shows the project whose icon was clicked; that icon stays highlighted.
+    const deck = document.querySelector('[data-deck]');
+    const cards = new Map([...deck.querySelectorAll('[data-project]')].map(c => [c.dataset.project, c]));
+    const apps = [...grid.querySelectorAll('[data-preview]')];
+    const preview = id => {
+      const next = cards.get(id);
+      const current = deck.querySelector('[data-active]');
+      apps.forEach(app => app.setAttribute('aria-pressed', String(app.dataset.preview === id)));
+      if (!next || next === current) return;
+      current?.removeAttribute('data-active');
+      current?.setAttribute('inert', '');
+      next.setAttribute('data-active', '');
+      next.removeAttribute('inert');
+    };
+    const apply = f => {
+      tabs.forEach(t => {
+        const on = t.dataset.filter === f;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on) grid.setAttribute('aria-labelledby', t.id);
+      });
+      items.forEach(el => { el.hidden = f !== 'all' && !el.dataset.cats.split(' ').includes(f); });
+      // Keep the preview on a project the folder shows.
+      const shown = items.filter(el => !el.hidden).map(el => el.querySelector('[data-preview]').dataset.preview);
+      if (!shown.includes(deck.querySelector('[data-active]')?.dataset.project)) preview(shown[0]);
+      // A language switch reloads the page, so carry the folder along.
+      document.querySelectorAll('[data-lang-link]').forEach(link => {
+        link.href = `?lang=${link.dataset.langLink}${f === 'all' ? '' : `&cat=${f}`}`;
+      });
+    };
+
+    const select = f => {
+      if (f === tabs.find(t => t.getAttribute('aria-selected') === 'true')?.dataset.filter) return;
+      const run = () => apply(f);
+      if (document.startViewTransition && !reduce.matches) document.startViewTransition(run); else run();
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      if (f === 'all') url.searchParams.delete('cat'); else url.searchParams.set('cat', f);
+      history.replaceState(null, '', url);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab.dataset.filter));
+      tab.addEventListener('keydown', e => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        next.focus();
+        select(next.dataset.filter);
+      });
+    });
+
+    // On narrow screens the banner sits below the grid, so bring it into view when it is off screen.
+    apps.forEach(app => {
+      app.addEventListener('click', () => {
+        preview(app.dataset.preview);
+        const box = deck.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight) deck.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+      });
+    });
+
+    const initial = new URLSearchParams(location.search).get('cat');
+    apply(valid.includes(initial) ? initial : 'all');
+  })();
+</script>

@@ -1,0 +1,37 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import T from './T.astro';
+import TopbarActions from './TopbarActions.astro';
+import type { Text } from '../data/apps';
+import blogIcon from '../assets/home/blog-icon.webp';
+
+// The one top bar every page shares: "Shane Park", with the planet mark the favicon also uses, always
+// leads home, and an optional crumb names the app or project you are in so its own pages are one tap away too.
+interface Props {
+  crumb?: { name: Text; href?: string; icon?: ImageMetadata | null };
+}
+const { crumb } = Astro.props;
+---
+<header class="topbar is-floating">
+  <nav class="topbar-trail" aria-label="Site" data-ko-label="사이트">
+    <a class="topbar-brand" href="/"><Image class="brand-mark" src={blogIcon} alt="" width={40} height={40} densities={[1, 2]} loading="eager" /><span class="brand-name">Shane Park</span></a>
+    {crumb && (
+      <>
+        <span class="topbar-sep" aria-hidden="true">/</span>
+        {crumb.href ? (
+          <a class="topbar-crumb" href={crumb.href}>
+            {crumb.icon && <Image src={crumb.icon} alt="" width={32} height={32} />}
+            <span class="crumb-name"><T {...crumb.name} /></span>
+          </a>
+        ) : (
+          <span class="topbar-crumb" aria-current="page">
+            {crumb.icon && <Image src={crumb.icon} alt="" width={32} height={32} />}
+            <span class="crumb-name"><T {...crumb.name} /></span>
+          </span>
+        )}
+      </>
+    )}
+  </nav>
+  <TopbarActions />
+</header>
